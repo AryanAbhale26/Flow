@@ -1,58 +1,70 @@
+import { UserButton } from '@clerk/nextjs';
+import { auth } from '@clerk/nextjs/server';
 import React from 'react';
 
-export default function Home() {
+export default async function Home() {
+  const { userId } = await auth();
+
   return (
     <main style={styles.container}>
+      <nav style={styles.nav}>
+        <a href="/" style={styles.brand}>
+          SaaS Starter
+        </a>
+        <div style={styles.authActions}>
+          {userId ? (
+            <UserButton />
+          ) : (
+            <>
+            <a href="/sign-in" style={styles.navLink}>
+              Sign in
+            </a>
+            <a href="/sign-up" style={styles.navCta}>
+              Sign up
+            </a>
+            </>
+          )}
+        </div>
+      </nav>
+
       <div style={styles.hero}>
-        <div style={styles.badge}>Next.js Boilerplate CLI 🚀</div>
+        <div style={styles.badge}>Authentication Ready</div>
         <h1 style={styles.title}>
-          Your Premium SaaS Stack <span style={styles.gradient}>Is Ready</span>
+          Sign in and start using <span style={styles.gradient}>your app</span>
         </h1>
         <p style={styles.subtitle}>
-          Congratulations! Your customized Next.js boilerplate has been successfully scaffolded with all your selected databases, components, and authentication configurations.
+          Create an account or log in with Clerk. Your profile is saved to the database automatically after authentication.
         </p>
-        
+
         <div style={styles.ctaGroup}>
-          <a href="https://nextjs.org/docs" target="_blank" rel="noopener noreferrer" style={styles.primaryCta}>
-            Read Next.js Docs
+          <a href="/sign-up" style={styles.primaryCta}>
+            Create account
           </a>
-          <a href="#features" style={styles.secondaryCta}>
-            Explore Stack Files
+          <a href="/sign-in" style={styles.secondaryCta}>
+            Log in
           </a>
         </div>
       </div>
 
       <section id="features" style={styles.grid}>
         <div style={styles.card}>
-          <div style={styles.icon}>⚡</div>
-          <h3 style={styles.cardTitle}>App Router Ready</h3>
-          <p style={styles.cardText}>Built using modern Next.js 15 App Router with full Server Components and safe SEO presets.</p>
-        </div>
-        
-        <div style={styles.card}>
-          <div style={styles.icon}>🔒</div>
-          <h3 style={styles.cardTitle}>Modular Auth</h3>
-          <p style={styles.cardText}>Pre-configured middleware rules and pages for secure, lightning-fast session validation.</p>
+          <div style={styles.icon}>A</div>
+          <h3 style={styles.cardTitle}>Clerk Auth</h3>
+          <p style={styles.cardText}>Sign in and sign up pages are wired into the app with a clear entry point.</p>
         </div>
 
         <div style={styles.card}>
-          <div style={styles.icon}>🗄️</div>
-          <h3 style={styles.cardTitle}>Database Integration</h3>
-          <p style={styles.cardText}>Configured connections, client instances, schemas, and live migration configurations.</p>
+          <div style={styles.icon}>DB</div>
+          <h3 style={styles.cardTitle}>Database Sync</h3>
+          <p style={styles.cardText}>Authenticated user profiles are saved with Drizzle after login or registration.</p>
+        </div>
+
+        <div style={styles.card}>
+          <div style={styles.icon}>UI</div>
+          <h3 style={styles.cardTitle}>Account Controls</h3>
+          <p style={styles.cardText}>Signed-in users see their account menu. Signed-out users see login and signup actions.</p>
         </div>
       </section>
-
-      <footer style={styles.footer}>
-        Created with <span style={{ color: '#ec4899' }}>♥</span> by{' '}
-        <a
-          href="https://www.youtube.com/@tubeguruji"
-          target="_blank"
-          rel="noopener noreferrer"
-          style={{ color: '#71717a', textDecoration: 'underline', transition: 'color 0.2s' }}
-        >
-          Tubeguruji
-        </a>
-      </footer>
     </main>
   );
 }
@@ -69,6 +81,42 @@ const styles: Record<string, React.CSSProperties> = {
     fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif",
     padding: '2rem',
     boxSizing: 'border-box',
+  },
+  nav: {
+    width: '100%',
+    maxWidth: '1000px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: '1rem',
+    marginBottom: '4rem',
+  },
+  brand: {
+    color: '#fafafa',
+    fontSize: '1rem',
+    fontWeight: 700,
+    textDecoration: 'none',
+  },
+  authActions: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '0.75rem',
+  },
+  navLink: {
+    color: '#d4d4d8',
+    fontSize: '0.875rem',
+    fontWeight: 600,
+    textDecoration: 'none',
+    padding: '0.625rem 0.75rem',
+  },
+  navCta: {
+    padding: '0.625rem 1rem',
+    borderRadius: '8px',
+    backgroundColor: '#fafafa',
+    color: '#09090b',
+    fontSize: '0.875rem',
+    fontWeight: 700,
+    textDecoration: 'none',
   },
   hero: {
     textAlign: 'center',
@@ -92,7 +140,6 @@ const styles: Record<string, React.CSSProperties> = {
   title: {
     fontSize: '3rem',
     fontWeight: 800,
-    letterSpacing: '-0.025em',
     lineHeight: 1.2,
     margin: '0 0 1rem 0',
   },
@@ -106,10 +153,12 @@ const styles: Record<string, React.CSSProperties> = {
     color: '#a1a1aa',
     lineHeight: 1.6,
     margin: '0 0 2rem 0',
-    maxWidth: '600px',
+    maxWidth: '620px',
   },
   ctaGroup: {
     display: 'flex',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
     gap: '1rem',
   },
   primaryCta: {
@@ -117,19 +166,17 @@ const styles: Record<string, React.CSSProperties> = {
     borderRadius: '8px',
     backgroundColor: '#38bdf8',
     color: '#09090b',
-    fontWeight: 600,
+    fontWeight: 700,
     textDecoration: 'none',
-    transition: 'opacity 0.2s',
   },
   secondaryCta: {
     padding: '0.75rem 1.5rem',
     borderRadius: '8px',
     backgroundColor: 'transparent',
     color: '#fafafa',
-    fontWeight: 600,
+    fontWeight: 700,
     textDecoration: 'none',
     border: '1px solid #3f3f46',
-    transition: 'background-color 0.2s',
   },
   grid: {
     display: 'grid',
@@ -137,17 +184,24 @@ const styles: Record<string, React.CSSProperties> = {
     gap: '2rem',
     width: '100%',
     maxWidth: '1000px',
-    marginBottom: '4rem',
   },
   card: {
     backgroundColor: '#18181b',
     border: '1px solid #27272a',
-    borderRadius: '12px',
+    borderRadius: '8px',
     padding: '1.5rem',
-    transition: 'transform 0.2s, border-color 0.2s',
   },
   icon: {
-    fontSize: '2rem',
+    width: '2.25rem',
+    height: '2.25rem',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: '8px',
+    backgroundColor: '#27272a',
+    color: '#38bdf8',
+    fontSize: '0.875rem',
+    fontWeight: 800,
     marginBottom: '1rem',
   },
   cardTitle: {
@@ -160,10 +214,5 @@ const styles: Record<string, React.CSSProperties> = {
     color: '#a1a1aa',
     lineHeight: 1.5,
     margin: 0,
-  },
-  footer: {
-    fontSize: '0.875rem',
-    color: '#71717a',
-    marginTop: 'auto',
   },
 };
